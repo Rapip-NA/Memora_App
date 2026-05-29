@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:memora_app/config/app_config.dart';
 import 'package:memora_app/theme/app_theme.dart';
 import 'package:memora_app/widgets/neo_widgets.dart';
 
@@ -31,7 +32,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _obscureConfirmPassword = true;
   bool _isLoading = false;
   String? _errorMessage;
-  String _baseUrl = 'http://127.0.0.1:8001';
+  String _baseUrl = AppConfig.baseUrl;
 
   @override
   void initState() {
@@ -50,12 +51,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   Future<void> _loadBaseUrl() async {
     final prefs = await SharedPreferences.getInstance();
+    String saved = prefs.getString('backend_url') ?? AppConfig.baseUrl;
+    // Migrasi: reset URL lama (localhost/IP lokal) ke URL production
+    if (!saved.startsWith('https://') && !saved.startsWith('http://memora')) {
+      saved = AppConfig.baseUrl;
+      await prefs.setString('backend_url', saved);
+    }
     setState(() {
-      String saved = prefs.getString('backend_url') ?? 'http://127.0.0.1:8001';
-      if (saved == 'http://10.0.2.2:8000' || saved == 'http://172.18.20.187:8001') {
-        saved = 'http://127.0.0.1:8001';
-        prefs.setString('backend_url', saved);
-      }
       _baseUrl = saved;
     });
   }
@@ -160,7 +162,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       }
     } catch (e) {
       setState(() {
-        _errorMessage = 'Tidak dapat terhubung ke server Laravel.\nPeriksa koneksi jaringan Anda.';
+        _errorMessage = 'Tidak dapat terhubung ke server.\nPeriksa koneksi internet Anda dan coba lagi.';
       });
     } finally {
       if (mounted) {
