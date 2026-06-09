@@ -165,14 +165,7 @@ class _LoginScreenState extends State<LoginScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         actions: [
-          // Theme toggler
-          IconButton(
-            icon: Icon(
-              widget.isDark ? Icons.wb_sunny_rounded : Icons.dark_mode_rounded,
-              color: textColor,
-            ),
-            onPressed: widget.onToggleTheme,
-          ),
+
           // Backend URL Configurer
           IconButton(
             icon: Icon(

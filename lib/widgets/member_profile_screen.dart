@@ -75,8 +75,8 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
           _company = user['company'] as String? ?? '';
           _quote = user['quote'] as String? ?? '';
           _bornDate = user['born_date'] as String? ?? '';
-          _photoUrl = user['photo_url'] as String?;
-          _bannerUrl = user['banner_url'] as String?;
+          _photoUrl = _resolveUrl(user['photo_url'] as String?);
+          _bannerUrl = _resolveUrl(user['banner_url'] as String?);
           _createdAt = user['created_at'] as String? ?? '';
           _isLoading = false;
         });
@@ -143,15 +143,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
             width: 1,
           ),
         ),
-        actions: [
-          IconButton(
-            onPressed: widget.onToggleTheme,
-            icon: Icon(
-              widget.isDark ? Icons.wb_sunny_rounded : Icons.dark_mode_rounded,
-              color: textColor,
-            ),
-          ),
-        ],
+
       ),
       body: _isLoading
           ? Center(child: CircularProgressIndicator(color: accentColor))
@@ -370,15 +362,22 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
     );
   }
 
+  String? _resolveUrl(String? url) {
+    if (url == null || url.isEmpty) return null;
+    if (url.startsWith('http')) return url;
+    return '$_baseUrl$url';
+  }
+
   Widget _buildAvatar(String? photoUrl, String name, double size) {
     final initials = name.isNotEmpty
         ? name.trim().split(' ').take(2).map((w) => w[0].toUpperCase()).join()
         : 'U';
 
-    if (photoUrl != null && photoUrl.isNotEmpty) {
+    final resolvedUrl = _resolveUrl(photoUrl);
+    if (resolvedUrl != null && resolvedUrl.isNotEmpty) {
       return ClipOval(
         child: Image.network(
-          photoUrl,
+          resolvedUrl,
           width: size,
           height: size,
           fit: BoxFit.cover,
